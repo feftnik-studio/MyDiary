@@ -13,16 +13,10 @@
   <section class="login-screen" id="login-screen">
     <div class="login-panel">
       <div class="brand login-brand"><div class="brand-mark">M</div><div><b>MyDiary</b><small>ТВОЙ ШКОЛЬНЫЙ ДНЕВНИК</small></div></div>
-      <div class="login-intro"><p class="eyebrow">ЭЛЕКТРОННЫЙ ДНЕВНИК</p><h1>С возвращением 👋</h1><p class="muted">Войди через свой аккаунт школьного дневника Курганской области.</p></div>
-      <form id="login-form">
-        <label class="login-label" for="login-input">Логин</label>
-        <input id="login-input" class="login-input" autocomplete="username" required placeholder="Логин от дневника">
-        <label class="login-label" for="password-input">Пароль</label>
-        <input id="password-input" class="login-input" type="password" autocomplete="current-password" required placeholder="Пароль">
-        <button id="login-button" class="login-submit" type="submit">Войти в дневник</button>
-      </form>
-      <div id="login-message" class="login-message info" aria-live="polite">Данные отправляются напрямую на сервер ElJur. Пароль не сохраняется.</div>
-      <p class="login-security">Не вводи пароль от Госуслуг. Здесь используются только логин и пароль школьного дневника.</p>
+      <div class="login-intro"><p class="eyebrow">ЭЛЕКТРОННЫЙ ДНЕВНИК</p><h1>Войди через Госуслуги</h1><p class="muted">Авторизуйся через ЕСИА — так же, как в официальном приложении ЭлЖур.</p></div>
+      <button id="esia-login-button" class="login-submit" type="button">Войти через Госуслуги</button>
+      <div id="login-message" class="login-message info" aria-live="polite">После подтверждения входа загрузим твои оценки, расписание и домашние задания.</div>
+      <p class="login-security">Пароль и коды вводятся только на официальной странице Госуслуг. MyDiary не получает и не сохраняет их.</p>
     </div>
   </section>
   <div class="app-shell">
