@@ -35,6 +35,19 @@
       <section class="page" id="grades">
         <div class="page-heading"><p class="eyebrow">УСПЕВАЕМОСТЬ</p><h1>Мои оценки</h1><p class="muted">Все результаты в одном месте</p></div>
         <div class="summary-row"><div class="mini-stat"><span>Средний балл</span><b id="grades-average">4.4</b></div><div class="mini-stat"><span>Всего оценок</span><b id="grades-count">12</b></div><div class="mini-stat"><span>Пятёрок</span><b id="fives-count">6</b></div></div>
+        <section class="calculator-card">
+          <div class="calculator-heading"><div><span class="calc-kicker">SMART TOOLS</span><h2>Калькулятор оценок</h2><p>Узнай, как выйти на нужный балл</p></div><div class="calc-icon">✳</div></div>
+          <label class="calc-label" for="calc-subject">Предмет</label>
+          <select id="calc-subject" class="calc-select"><option>Математика</option><option>Русский язык</option><option>История</option><option>Английский язык</option><option>Физика</option><option>Биология</option><option>География</option><option>Физкультура</option></select>
+          <label class="calc-label" for="calc-marks">Твои оценки <span>через запятую</span></label>
+          <input id="calc-marks" class="calc-input" inputmode="decimal" value="5, 4, 4" placeholder="Например: 5, 4, 3">
+          <div class="calc-bottom">
+            <div class="calc-target"><label class="calc-label" for="calc-target">Хочу средний балл</label><select id="calc-target" class="calc-select"><option value="5">5.0</option><option value="4.5">4.5</option><option value="4" selected>4.0</option><option value="3.5">3.5</option><option value="3">3.0</option></select></div>
+            <button id="calc-button" class="calc-button">Рассчитать <span>↗</span></button>
+          </div>
+          <div id="calc-result" class="calc-result" aria-live="polite"><span class="result-orb">✦</span><div><b>Готов посчитать!</b><small>Введи оценки и нажми «Рассчитать»</small></div></div>
+          <p class="calc-hint">Расчёт предполагает, что следующая оценка имеет такой же вес, как предыдущие.</p>
+        </section>
         <div class="filters" id="grade-filters"><button class="filter active" data-filter="Все">Все</button><button class="filter" data-filter="Математика">Математика</button><button class="filter" data-filter="Русский">Русский</button><button class="filter" data-filter="История">История</button></div>
         <div id="all-grades" class="grade-list large"></div>
       </section>
