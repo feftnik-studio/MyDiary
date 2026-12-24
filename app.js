@@ -6,7 +6,22 @@ const EsiaAuth = registerPlugin('EsiaAuth');
 const API = 'https://eschool.gov45.ru/apiv3/';
 const DEVKEY = '0b1bcb679735c13cedc1d9dd86c69529';
 const $ = s => document.querySelector(s);
+const SESSION_KEY = 'mydiary_esia_session_v1';
 const state = { authToken: '', vendor: '', studentId: '', studentName: '', periods: [], grades: [], lessonsByDay: {}, homework: [], selectedDay: 0 };
+function saveSession() {
+  if (!state.authToken || !state.vendor) return;
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ authToken: state.authToken, vendor: state.vendor }));
+}
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+function restoreSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (!saved?.authToken || !saved?.vendor) return false;
+    state.authToken = saved.authToken;
+    state.vendor = saved.vendor;
+    return true;
+  } catch { clearSession(); return false; }
+}
 
 function showMessage(message, type = 'error') {
   const box = $('#login-message');
@@ -78,29 +93,44 @@ function normalizeMarks(data) {
     date: mark.date ? new Date(mark.date).toLocaleDateString('ru-RU', { day:'numeric', month:'short' }) : ''
   }))).filter(mark => Number.isFinite(mark.value) && mark.value >= 2 && mark.value <= 5).reverse();
 }
+function getStudentBlock(data) {
+  const students = data?.students;
+  if (Array.isArray(students)) return students.find(s => String(s.name || s.studentId || s.id) === state.studentId) || students[0] || {};
+  if (students && typeof students === 'object') return students[state.studentId] || Object.values(students)[0] || {};
+  return data?.student || data || {};
+}
+function getDayEntries(source) {
+  const days = source?.days || source?.schedule?.days || source?.schedule || {};
+  if (Array.isArray(days)) return days.map((day, i) => [String(day.date || day.day || i), day]);
+  return Object.entries(days || {});
+}
 function normalizeSchedule(data) {
-  const student = data?.students?.[state.studentId] || Object.values(data?.students || {})[0] || {};
-  const days = student.days || data?.days || {};
+  const student = getStudentBlock(data);
   const out = {};
-  Object.entries(days).forEach(([date, day]) => {
-    const items = Array.isArray(day.lessons) ? day.lessons : Object.values(day.lessons || {});
-    out[date] = items.map((lesson, index) => ({
-      time: safeText(lesson.starttime, ''),
-      name: safeText(lesson.name, 'Урок'),
-      teacher: safeText(lesson.teacher || lesson.topic, ''),
-      room: safeText(lesson.room || lesson.num, String(index + 1))
+  getDayEntries(student.days ? student : data).forEach(([date, day]) => {
+    const raw = day?.lessons || day?.items || day?.lesson || [];
+    const items = Array.isArray(raw) ? raw : Object.values(raw || {});
+    const key = String(day?.date || date).replace(/-/g, '');
+    out[key] = items.map((lesson, index) => ({
+      time: safeText(lesson.starttime || lesson.start_time || lesson.time, ''),
+      name: safeText(lesson.name || lesson.subject || lesson.title, 'Урок'),
+      teacher: safeText(lesson.teacher || lesson.topic || lesson.room_name, ''),
+      room: safeText(lesson.room || lesson.num || lesson.classroom, String(index + 1))
     })).sort((a,b) => a.time.localeCompare(b.time));
   });
   return out;
 }
 function normalizeHomework(data) {
-  const student = data?.students?.[state.studentId] || Object.values(data?.students || {})[0] || {};
-  const days = student.days || {};
+  const student = getStudentBlock(data);
   const list = [];
-  Object.entries(days).forEach(([date, day]) => {
-    Object.values(day.lessons || {}).forEach(lesson => {
-      Object.values(lesson.homework || {}).forEach(hw => {
-        if (hw?.value) list.push({ id: String(hw.id || (date + '-' + list.length)), subject: lesson.name || 'Предмет', title: hw.value, due: prettyDate(date) });
+  getDayEntries(student.days ? student : data).forEach(([date, day]) => {
+    const raw = day?.lessons || day?.items || [];
+    const lessons = Array.isArray(raw) ? raw : Object.values(raw || {});
+    lessons.forEach(lesson => {
+      const homework = lesson?.homework || lesson?.tasks || [];
+      (Array.isArray(homework) ? homework : Object.values(homework || {})).forEach(hw => {
+        const value = hw?.value || hw?.text || hw?.description;
+        if (value) list.push({ id: String(hw.id || (date + '-' + list.length)), subject: lesson.name || lesson.subject || 'Предмет', title: value, due: prettyDate(date) });
       });
     });
   });
@@ -212,6 +242,7 @@ async function loginWithEsia() {
     } else {
       throw new Error('ElJur вернул неполный ответ после входа через ЕСИА.');
     }
+    saveSession();
     await loadStudentData();
   } catch (error) {
     showMessage(error.message || 'Не удалось войти через Госуслуги. Попробуй ещё раз.');
@@ -232,9 +263,28 @@ $('#week-strip').addEventListener('click',e=>{const b=e.target.closest('[data-da
 $('#grade-filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));const f=b.dataset.filter;$('#all-grades').innerHTML=state.grades.filter(g=>f==='Все'||g.subject.startsWith(f)).map(gradeCard).join('')||'<p class="muted">Оценок нет</p>';});
 $('#homework-list').addEventListener('change',e=>{if(!e.target.matches('[data-task]'))return;localStorage.setItem('task-'+e.target.dataset.task,e.target.checked?'1':'0');renderHomework();});
 $('#esia-login-button').addEventListener('click',loginWithEsia);
-$('#logout-button').addEventListener('click',()=>{state.authToken='';state.vendor='';state.studentId='';state.grades=[];state.lessonsByDay={};state.homework=[];$('#login-screen').classList.remove('hidden');showTab('home');});
+$('#logout-button').addEventListener('click',()=>{clearSession();state.authToken='';state.vendor='';state.studentId='';state.grades=[];state.lessonsByDay={};state.homework=[];$('#login-screen').classList.remove('hidden');showTab('home');});
 $('#portal-login').addEventListener('click',async()=>{try{await Browser.open({url:'https://eschool.gov45.ru/'})}catch{window.open('https://eschool.gov45.ru/','_blank')}});
 $('#today-label').textContent = new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+
+// Restore the ESIA session after the app is reopened or Android recreates the WebView.
+(async function resumeSavedSession() {
+  if (!restoreSession()) return;
+  const button = $('#esia-login-button');
+  button.disabled = true;
+  button.textContent = 'Подключаем дневник…';
+  showMessage('Восстанавливаю вход и загружаю дневник…', 'info');
+  try {
+    await loadStudentData();
+  } catch (error) {
+    // Keep credentials for temporary network/server errors; the user can retry without logging in again.
+    showMessage('Не удалось загрузить дневник: ' + (error.message || 'ошибка соединения') + '. Нажми «Войти через Госуслуги», если сессия истекла.');
+    $('#login-screen').classList.remove('hidden');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Войти через Госуслуги';
+  }
+})();
 
 // Grade calculator works on real marks loaded from ElJur.
 const calcSubject=$('#calc-subject'),calcMarks=$('#calc-marks'),calcTarget=$('#calc-target'),calcResult=$('#calc-result');
