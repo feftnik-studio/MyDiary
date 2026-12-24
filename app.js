@@ -34,6 +34,27 @@ $('#average').textContent=avg; $('#grades-average').textContent=avg;
 $('#grade-count').textContent=`${grades.length} оценок`; $('#grades-count').textContent=grades.length;
 $('#fives-count').textContent=grades.filter(g=>g.value===5).length;
 $('#average-bar').style.width=`${Number(avg)*20}%`;
+const calcSubject=$('#calc-subject'),calcMarks=$('#calc-marks'),calcTarget=$('#calc-target'),calcResult=$('#calc-result');
+function fillSubjectMarks(){const subject=calcSubject.value;const values=grades.filter(g=>g.subject===subject).map(g=>g.value);calcMarks.value=values.length?values.join(', '):'';calcResult.className='calc-result';calcResult.innerHTML='<span class="result-orb">✦</span><div><b>Готов посчитать!</b><small>Проверь оценки и нажми «Рассчитать»</small></div>'}
+calcSubject.addEventListener('change',fillSubjectMarks);
+$('#calc-button').addEventListener('click',()=>{
+ const raw=calcMarks.value.split(/[;,\\s]+/).filter(Boolean);
+ const marks=raw.map(Number);
+ if(!marks.length||marks.some(n=>!Number.isInteger(n)||n<2||n>5)){
+  calcResult.className='calc-result warning';
+  calcResult.innerHTML='<span class="result-orb">!</span><div><b>Проверь оценки</b><small>Введи числа от 2 до 5 через запятую, например 5, 4, 3</small></div>';return;
+ }
+ const target=Number(calcTarget.value),sum=marks.reduce((a,b)=>a+b,0),current=sum/marks.length;
+ const needed=Math.ceil(target*(marks.length+1)-sum-1e-9);
+ calcResult.className='calc-result '+(needed<=5?'success':'warning');
+ let title,detail;
+ if(current>=target){title='Цель уже достигнута! 🎉';detail='Текущий средний балл: '+current.toFixed(2).replace('.',',')+'. Можно продолжать в том же духе.'}
+ else if(needed<=2){title='Хватит даже тройки';detail='Чтобы сохранить средний балл '+target.toFixed(1).replace('.',',')+', следующая оценка может быть 2 или выше.'}
+ else if(needed<=5){title='Нужна оценка: '+needed;detail='Сейчас средний балл '+current.toFixed(2).replace('.',',')+'. Для цели '+target.toFixed(1).replace('.',',')+' следующая оценка должна быть не ниже '+needed+'.'}
+ else{title='Одной оценки не хватит';detail='Для среднего '+target.toFixed(1).replace('.',',')+' одной следующей оценки недостаточно. Продолжай получать хорошие оценки — средний балл будет расти.'}
+ calcResult.innerHTML='<span class="result-orb">✦</span><div><b>'+title+'</b><small>'+detail+'</small></div>';
+});
+
 function gradeCard(g){return `<div class="grade"><div class="grade-subject"><b>${g.subject}</b><small>${g.detail}</small></div><small class="muted">${g.date}</small><div class="grade-value ${g.value===4?'four':g.value===3?'three':''}">${g.value}</div></div>`}
 function lessonCard(l){return `<div class="lesson"><div class="lesson-time">${l.time}</div><div class="lesson-color"></div><div class="lesson-info"><b>${l.name}</b><small>${l.teacher}</small></div><span class="room">${l.room}</span></div>`}
 $('#recent-grades').innerHTML=grades.slice(0,3).map(gradeCard).join('');
