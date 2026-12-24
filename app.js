@@ -1,5 +1,7 @@
 import { Browser } from '@capacitor/browser';
-import { CapacitorHttp } from '@capacitor/core';
+import { CapacitorHttp, registerPlugin } from '@capacitor/core';
+
+const EsiaAuth = registerPlugin('EsiaAuth');
 
 const API = 'https://eschool.gov45.ru/apiv3/';
 const DEVKEY = '0b1bcb679735c13cedc1d9dd86c69529';
@@ -179,31 +181,43 @@ async function loadStudentData() {
   showTab('home');
   showMessage('', 'info');
 }
-async function login() {
-  const loginValue = $('#login-input').value.trim();
-  const password = $('#password-input').value;
-  if (!loginValue || !password) return showMessage('Введи логин и пароль от школьного дневника.');
-  const button = $('#login-button'); button.disabled = true; button.textContent = 'Подключаем…';
+async function loginWithEsia() {
+  const button = $('#esia-login-button');
+  button.disabled = true;
+  button.textContent = 'Открываем Госуслуги…';
+  showMessage('Сейчас откроется защищённая авторизация ЕСИА. Пароль вводится только на официальной странице Госуслуг.', 'info');
   try {
+    if (!CapacitorHttp || !EsiaAuth?.start) throw new Error('Вход через ЕСИА доступен в Android-приложении.');
+    const auth = await EsiaAuth.start();
+    if (!auth?.url) throw new Error('ЕСИА не вернула результат авторизации. Попробуй ещё раз.');
+    const callback = new URL(auth.url);
+    const token = callback.searchParams.get('token') || '';
+    const vendor = callback.searchParams.get('vendor') || '';
+    const login = callback.searchParams.get('login') || '';
+    const vToken = callback.searchParams.get('v_token') || '';
     state.authToken = '';
     state.vendor = '';
-    const authPayload = await request('auth', {}, 'POST', { login: loginValue, password });
-    const authResult = resultOf(authPayload);
-    state.authToken = authResult?.token || authResult?.authToken || '';
-    if (!state.authToken) throw new Error('ElJur не выдал токен. Проверь логин и пароль.');
-    const vendorsPayload = await request('getusersvendors', { v_token: state.authToken });
-    const vendorsResult = resultOf(vendorsPayload);
-    const vendors = Array.isArray(vendorsResult) ? vendorsResult : (vendorsResult?.vendors || vendorsResult?.result || []);
-    if (!vendors.length) throw new Error('Аккаунт авторизован, но список школ пуст. Возможно, требуется другой способ входа.');
-    const chosen = vendors[0];
-    state.vendor = chosen.vendor || chosen.school || '';
-    if (!state.vendor) throw new Error('ElJur не вернул код школы (vendor).');
+    if (token && vendor) {
+      state.authToken = token;
+      state.vendor = vendor;
+    } else if (vToken) {
+      const vendorsPayload = await request('getusersvendors', { v_token: vToken });
+      const vendorsResult = resultOf(vendorsPayload);
+      const vendors = Array.isArray(vendorsResult) ? vendorsResult : (vendorsResult?.vendors || vendorsResult?.result || []);
+      if (!vendors.length) throw new Error('ЕСИА подтвердила вход, но ElJur не вернул список школ.');
+      const chosen = vendors[0];
+      state.authToken = chosen.token || '';
+      state.vendor = chosen.vendor || '';
+      if (!state.authToken || !state.vendor) throw new Error('ElJur не вернул токен выбранной школы.');
+    } else {
+      throw new Error('ElJur вернул неполный ответ после входа через ЕСИА.');
+    }
     await loadStudentData();
-    $('#password-input').value = '';
   } catch (error) {
-    showMessage(error.message || 'Не удалось подключиться к ElJur. Попробуй ещё раз.');
+    showMessage(error.message || 'Не удалось войти через Госуслуги. Попробуй ещё раз.');
   } finally {
-    button.disabled = false; button.textContent = 'Войти в дневник';
+    button.disabled = false;
+    button.textContent = 'Войти через Госуслуги';
   }
 }
 
@@ -217,7 +231,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 $('#week-strip').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;state.selectedDay=Number(b.dataset.day);renderSchedule();});
 $('#grade-filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));const f=b.dataset.filter;$('#all-grades').innerHTML=state.grades.filter(g=>f==='Все'||g.subject.startsWith(f)).map(gradeCard).join('')||'<p class="muted">Оценок нет</p>';});
 $('#homework-list').addEventListener('change',e=>{if(!e.target.matches('[data-task]'))return;localStorage.setItem('task-'+e.target.dataset.task,e.target.checked?'1':'0');renderHomework();});
-$('#login-form').addEventListener('submit',e=>{e.preventDefault();login();});
+$('#esia-login-button').addEventListener('click',loginWithEsia);
 $('#logout-button').addEventListener('click',()=>{state.authToken='';state.vendor='';state.studentId='';state.grades=[];state.lessonsByDay={};state.homework=[];$('#login-screen').classList.remove('hidden');showTab('home');});
 $('#portal-login').addEventListener('click',async()=>{try{await Browser.open({url:'https://eschool.gov45.ru/'})}catch{window.open('https://eschool.gov45.ru/','_blank')}});
 $('#today-label').textContent = new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
