@@ -38,7 +38,7 @@ const calcSubject=$('#calc-subject'),calcMarks=$('#calc-marks'),calcTarget=$('#c
 function fillSubjectMarks(){const subject=calcSubject.value;const values=grades.filter(g=>g.subject===subject).map(g=>g.value);calcMarks.value=values.length?values.join(', '):'';calcResult.className='calc-result';calcResult.innerHTML='<span class="result-orb">✦</span><div><b>Готов посчитать!</b><small>Проверь оценки и нажми «Рассчитать»</small></div>'}
 calcSubject.addEventListener('change',fillSubjectMarks);
 $('#calc-button').addEventListener('click',()=>{
- const raw=calcMarks.value.split(/[;,\\s]+/).filter(Boolean);
+ const raw=calcMarks.value.split(/[;,\s]+/).filter(Boolean);
  const marks=raw.map(Number);
  if(!marks.length||marks.some(n=>!Number.isInteger(n)||n<2||n>5)){
   calcResult.className='calc-result warning';
