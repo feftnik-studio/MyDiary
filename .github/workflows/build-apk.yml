@@ -1,5 +1,9 @@
 name: Build Android APK
 
+concurrency:
+  group: mydiary-apk-build
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
