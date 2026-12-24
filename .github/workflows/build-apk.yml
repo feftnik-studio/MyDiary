@@ -4,39 +4,41 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-
       - name: Install dependencies
         run: npm install
-
       - name: Build web app
         run: npm run build
-
       - name: Add Android platform
         run: npx cap add android
-
+      - name: Configure Android 14 compatibility
+        run: |
+          sed -i 's/targetSdkVersion = 35/targetSdkVersion = 34/' android/variables.gradle || true
       - name: Sync Android
         run: npx cap sync android
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Build APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
-
+        run: chmod +x gradlew && ./gradlew clean assembleDebug
+      - name: Verify APK
+        working-directory: android
+        run: |
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/aapt dump badging app/build/outputs/apk/debug/app-debug.apk
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --verbose app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: MyDiary-debug-apk
+          name: MyDiary-ElJur-Android14
           path: android/app/build/outputs/apk/debug/app-debug.apk
