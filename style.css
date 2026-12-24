@@ -72,3 +72,68 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .login-message.success{color:#78e0bd}
 .login-security{margin:12px 0 0;color:#6f7d9a;font-size:10px;line-height:1.5}
 .logout-button{background:#33243a;border:1px solid #60405c}
+
+
+/* BLACKOUT / NEON redesign */
+:root{color-scheme:dark;font-family:Inter,'DM Sans',system-ui,sans-serif;background:#030406;color:#f5f7ff}
+html{background:#030406;scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -18%,#28205b 0,transparent 36%),radial-gradient(ellipse at 100% 44%,#062c38 0,transparent 28%),#030406;color:#f5f7ff}
+.app-shell{background:transparent;isolation:isolate}
+.topbar{position:sticky;top:0;z-index:6;margin:0 -20px;padding:0 20px;background:#050609d9;backdrop-filter:blur(22px);border-bottom:1px solid #ffffff0d}
+.brand-mark{position:relative;background:linear-gradient(145deg,#a58cff 0%,#6c4dff 42%,#00e6ff 100%);box-shadow:0 0 15px #8b5cff77,0 0 38px #00d9ff22;color:#080710;border-radius:13px}
+.brand b{font-size:17px;letter-spacing:-.6px}.brand small{color:#69748e;letter-spacing:1.8px}
+.avatar{background:#0b0d13;border:1px solid #5140a7;color:#b8a9ff;box-shadow:0 0 18px #754cff22}
+.eyebrow{color:#8f82ff;letter-spacing:2.4px;font-size:9px}
+.greeting{padding-top:25px}.greeting h1,.page-heading h1{font-size:32px;letter-spacing:-1.6px;font-weight:850}
+.greeting .muted,.page-heading .muted{color:#777f96}
+.streak{background:#0d0a18;border:1px solid #5b3e9b;color:#d6a8ff;box-shadow:0 0 24px #a34dff16}
+.hero-card{padding:22px;border-radius:26px;background:linear-gradient(135deg,#101018 0%,#090b13 58%,#07151b 100%);border:1px solid #39305e;box-shadow:0 18px 55px #000b,0 0 32px #7b43ff18;isolation:isolate}
+.hero-card:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(115deg,#9a68ff,#292044 38%,#00dfff 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.65}
+.hero-card:after{width:190px;height:190px;right:-65px;top:-105px;border-color:#00e5ff55;box-shadow:0 0 0 22px #00e5ff0a,0 0 0 45px #9a5cff09,0 0 55px #00dfff18}
+.pill{background:#171329;border:1px solid #58438d;color:#c5b3ff;letter-spacing:1.8px}
+.spark{color:#00eaff;text-shadow:0 0 15px #00eaff}
+.average strong{font-size:52px;letter-spacing:-3px;background:linear-gradient(100deg,#fff,#bda7ff 55%,#52eaff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 35px #8e6dff25}
+.average span{color:#68758e}
+.hero-card .progress{height:7px;background:#252333}.hero-card .progress i{background:linear-gradient(90deg,#9c64ff,#5a8bff,#00e5ff);box-shadow:0 0 15px #6c8cff}
+.hero-foot{color:#8792a8}
+.section-head{margin-top:30px}.section-head h2{font-size:18px;letter-spacing:-.4px}.text-btn{color:#9e8aff}
+.lesson,.grade,.task{background:linear-gradient(120deg,#0d1018,#080b11);border:1px solid #202332;box-shadow:0 8px 22px #0005}
+.lesson:hover,.grade:hover,.task:hover{border-color:#6651a4;box-shadow:0 0 24px #704dff17}
+.lesson-color{background:linear-gradient(#b05bff,#00eaff);box-shadow:0 0 12px #8b58ff99}
+.lesson-time{color:#9da6ba}.lesson-info b,.grade-subject b,.task b{color:#f3f4ff}
+.room{background:#161b28;border:1px solid #2c3548;color:#9beaff}
+.grade-value{background:#0d302a;color:#6bffd0;box-shadow:0 0 15px #24d6a322}
+.grade-value.four{background:#21183b;color:#c5a6ff;box-shadow:0 0 15px #9b64ff22}
+.grade-value.three{background:#392713;color:#ffca76}
+.demo-note{color:#566177}
+.page-heading{padding-top:26px}
+.summary-row{gap:9px}.mini-stat{background:linear-gradient(145deg,#11131d,#090b10);border:1px solid #28243d;border-radius:17px;box-shadow:0 10px 24px #0006}
+.mini-stat span{color:#78839b}.mini-stat b{font-size:25px;background:linear-gradient(100deg,#fff,#b8a3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.filter{background:#10131d;border:1px solid #24283a;color:#9aa3b8}.filter.active{background:linear-gradient(100deg,#764cff,#2869a8);border-color:#a88aff;box-shadow:0 0 20px #794cff35}
+.day{background:#0d1018;border:1px solid #222738;color:#8f9ab0}.day.active{background:linear-gradient(145deg,#754cff,#236e9b);border-color:#9c85ff;box-shadow:0 0 20px #8055ff44}
+.schedule-date{color:#e8eaff}
+.homework-progress{background:#0c1018;border:1px solid #262c3c}.homework-progress .progress{background:#24283a}.homework-progress .progress i{background:linear-gradient(90deg,#9b59ff,#00d9ee);box-shadow:0 0 13px #00cfff77}
+.task input{accent-color:#a16aff}
+.profile-card,.settings-list{background:linear-gradient(145deg,#11131d,#080a10);border:1px solid #28243d}
+.profile-avatar{background:linear-gradient(135deg,#9d5bff,#00cde8);color:#05050a;box-shadow:0 0 25px #8054ff44}
+.profile-tag{background:#21182c;color:#d6a8ff;border:1px solid #53366f}
+.setting{border-color:#202536}.setting>span{filter:saturate(1.3)}
+.portal-button{background:linear-gradient(100deg,#754cff,#266d9c);box-shadow:0 8px 24px #6446ff22}
+.logout-button{background:#21111a;border:1px solid #67334b;color:#ff9ebc;box-shadow:none}
+.bottom-nav{background:#050609ed;border-top:1px solid #282039;box-shadow:0 -12px 40px #0009}
+.nav-item{color:#626d83}.nav-item.active{color:#c3a6ff}.nav-item.active span{text-shadow:0 0 14px #a16aff;filter:none}
+.toast{background:#171323;border-color:#6b4ca8;box-shadow:0 0 25px #8755ff33}
+.calculator-card{background:linear-gradient(145deg,#11101b,#090d14 62%,#07141a);border:1px solid #47346b;box-shadow:0 18px 45px #000a,0 0 30px #804cff15}
+.calculator-card:before{border-color:#00eaff40;box-shadow:0 0 0 18px #00eaff09,0 0 0 38px #a16aff09}
+.calc-kicker{color:#a990ff}.calc-icon{background:linear-gradient(135deg,#4c287b,#07536a);border:1px solid #7d58bc;color:#8cf4ff;box-shadow:0 0 22px #00dfff24}
+.calc-select,.calc-input{background:#070a10;border-color:#303044}.calc-select:focus,.calc-input:focus{border-color:#a16aff;box-shadow:0 0 0 3px #a16aff22}
+.calc-button,.login-submit{background:linear-gradient(105deg,#874dff,#4f5fff 52%,#00bcd4);box-shadow:0 8px 26px #734bff44}
+.calc-result{background:#070a11;border-color:#2c3044}.result-orb{background:#25143d;color:#d1b3ff;box-shadow:0 0 16px #a16aff22}
+.login-screen{background:radial-gradient(ellipse at 50% -10%,#30205f 0,transparent 40%),radial-gradient(ellipse at 100% 90%,#073746 0,transparent 32%),#030406}
+.login-panel{background:linear-gradient(145deg,#11121d,#080b11);border:1px solid #49356d;box-shadow:0 25px 90px #000c,0 0 45px #7046ff1b;position:relative;overflow:hidden}
+.login-panel:before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#a16aff,#535bff,#00eaff)}
+.login-intro h1{letter-spacing:-1.1px}.login-security{color:#65718a}
+@keyframes neon-pulse{0%,100%{box-shadow:0 0 16px #8755ff1c}50%{box-shadow:0 0 28px #8755ff36}}
+.hero-card,.calculator-card{animation:neon-pulse 5s ease-in-out infinite}
+@media(min-width:600px){.app-shell{background:linear-gradient(180deg,#06070b,#030406);border:1px solid #262037;box-shadow:0 25px 100px #000b}.bottom-nav{background:#050609f2}}
+@media(prefers-reduced-motion:reduce){.hero-card,.calculator-card{animation:none}}
