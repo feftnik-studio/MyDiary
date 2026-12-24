@@ -84,14 +84,54 @@ function prettyDate(key) {
 }
 function safeText(value, fallback = '') { return value == null || value === '' ? fallback : String(value); }
 function normalizeMarks(data) {
-  const student = data?.students?.[state.studentId] || Object.values(data?.students || {})[0] || {};
-  const lessons = Array.isArray(student.lessons) ? student.lessons : [];
-  return lessons.flatMap(subject => (subject.marks || []).map(mark => ({
-    subject: safeText(subject.name, 'Предмет'),
-    detail: [mark.control_type || mark.control_type_short, mark.comment || mark.lesson_comment].filter(Boolean).join(' · ') || 'Оценка',
-    value: Number(String(mark.value || mark.convert || '').replace(',', '.')),
-    date: mark.date ? new Date(mark.date).toLocaleDateString('ru-RU', { day:'numeric', month:'short' }) : ''
-  }))).filter(mark => Number.isFinite(mark.value) && mark.value >= 2 && mark.value <= 5).reverse();
+  const student = getStudentBlock(data);
+  const found = [];
+  const seen = new Set();
+  const numberOf = value => {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string') {
+      const match = value.replace(',', '.').match(/(?:^|[^\\d])([2-5](?:\\.\\d+)?)(?:$|[^\\d])/);
+      return match ? Number(match[1]) : NaN;
+    }
+    return NaN;
+  };
+  const dateOf = value => {
+    if (!value) return '';
+    const raw = String(value);
+    if (/^\\d{8}$/.test(raw)) return new Date(Number(raw.slice(0,4)), Number(raw.slice(4,6))-1, Number(raw.slice(6,8))).toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? raw : parsed.toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+  };
+  function visit(node, subjectName = 'Предмет', inMarks = false) {
+    if (Array.isArray(node)) { node.forEach(item => visit(item, subjectName, inMarks)); return; }
+    if (!node || typeof node !== 'object') return;
+    const ownSubject = node.subject_name || node.subject_title || node.discipline || node.subject || node.name || node.title;
+    const subject = typeof ownSubject === 'string' && ownSubject.length < 100 ? ownSubject : subjectName;
+    const keys = Object.keys(node);
+    const marksContext = inMarks || keys.some(k => /^(marks?|mark_list|grades|estimates|rating)$/i.test(k));
+    const rawValue = node.value ?? node.mark_value ?? node.markValue ?? node.convert ?? node.mark;
+    const value = numberOf(rawValue);
+    const hasMarkMetadata = node.date || node.mark_date || node.control_type || node.controlType || node.comment || marksContext;
+    if (Number.isFinite(value) && value >= 2 && value <= 5 && hasMarkMetadata) {
+      const date = dateOf(node.date || node.mark_date || node.lesson_date || node.created);
+      const detail = [node.control_type || node.controlType || node.control_type_short, node.comment || node.lesson_comment || node.description].filter(Boolean).join(' · ') || 'Оценка';
+      const identity = [subject, value, date, detail].join('|');
+      if (!seen.has(identity)) {
+        seen.add(identity);
+        found.push({ subject: safeText(subject, 'Предмет'), detail, value, date });
+      }
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (['name','title','subject','subject_name','subject_title','discipline'].includes(key) && typeof child === 'string') continue;
+      visit(child, subject, marksContext || /mark|grade|estimate/i.test(key));
+    }
+  }
+  visit(student);
+  if (!found.length) visit(data);
+  return found.sort((a,b) => {
+    const parse = s => { const d = new Date(s); return Number.isNaN(d.getTime()) ? 0 : d.getTime(); };
+    return parse(b.date) - parse(a.date);
+  });
 }
 function getStudentBlock(data) {
   const students = data?.students;
@@ -157,6 +197,7 @@ function renderGrades() {
   const subjects = [...new Set(grades.map(g=>g.subject))];
   const select = $('#calc-subject');
   select.innerHTML = subjects.map(s=>'<option>'+escapeHtml(s)+'</option>').join('');
+  $('#grade-filters').innerHTML = ['Все', ...subjects].map(s=>'<button class="filter '+(s==='Все'?'active':'')+'" data-filter="'+escapeHtml(s)+'">'+escapeHtml(s)+'</button>').join('');
   fillSubjectMarks();
 }
 function renderSchedule() {
@@ -260,7 +301,7 @@ function showTab(tab) {
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.go)));
 $('#week-strip').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;state.selectedDay=Number(b.dataset.day);renderSchedule();});
-$('#grade-filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));const f=b.dataset.filter;$('#all-grades').innerHTML=state.grades.filter(g=>f==='Все'||g.subject.startsWith(f)).map(gradeCard).join('')||'<p class="muted">Оценок нет</p>';});
+$('#grade-filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));const f=b.dataset.filter;$('#all-grades').innerHTML=state.grades.filter(g=>f==='Все'||g.subject===f).map(gradeCard).join('')||'<p class="muted">Оценок нет</p>';});
 $('#homework-list').addEventListener('change',e=>{if(!e.target.matches('[data-task]'))return;localStorage.setItem('task-'+e.target.dataset.task,e.target.checked?'1':'0');renderHomework();});
 $('#esia-login-button').addEventListener('click',loginWithEsia);
 $('#logout-button').addEventListener('click',()=>{clearSession();state.authToken='';state.vendor='';state.studentId='';state.grades=[];state.lessonsByDay={};state.homework=[];$('#login-screen').classList.remove('hidden');showTab('home');});
