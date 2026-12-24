@@ -21,6 +21,132 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Add native ESIA WebView bridge
+        run: |
+          mkdir -p android/app/src/main/java/ru/mydiary/student
+          cat > android/app/src/main/java/ru/mydiary/student/EsiaAuthPlugin.java <<'JAVA'
+          package ru.mydiary.student;
+
+          import android.app.Dialog;
+          import android.graphics.Color;
+          import android.graphics.drawable.ColorDrawable;
+          import android.view.ViewGroup;
+          import android.webkit.CookieManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.net.Uri;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "EsiaAuth")
+          public class EsiaAuthPlugin extends Plugin {
+            private Dialog dialog;
+            private WebView webView;
+            private PluginCall pendingCall;
+
+            @PluginMethod
+            public void start(PluginCall call) {
+              getActivity().runOnUiThread(() -> {
+                if (pendingCall != null) {
+                  call.reject("Авторизация уже выполняется");
+                  return;
+                }
+                pendingCall = call;
+                dialog = new Dialog(getActivity());
+                webView = new WebView(getActivity());
+                webView.setBackgroundColor(Color.WHITE);
+                webView.getSettings().setJavaScriptEnabled(true);
+                webView.getSettings().setDomStorageEnabled(true);
+                webView.getSettings().setDatabaseEnabled(true);
+                webView.getSettings().setSupportMultipleWindows(true);
+                webView.getSettings().setJavaScriptCanOpenWindowsAutomatically(true);
+                webView.getSettings().setUserAgentString(webView.getSettings().getUserAgentString().replace("; wv", ""));
+                CookieManager.getInstance().setAcceptCookie(true);
+                CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+                webView.setWebChromeClient(new WebChromeClient());
+                webView.setWebViewClient(new WebViewClient() {
+                  private boolean capture(String rawUrl) {
+                    if (rawUrl == null) return false;
+                    Uri uri = Uri.parse(rawUrl);
+                    if (!"eschool.gov45.ru".equalsIgnoreCase(uri.getHost())) return false;
+                    boolean hasToken = !empty(uri.getQueryParameter("token")) && !empty(uri.getQueryParameter("vendor"));
+                    boolean hasVToken = !empty(uri.getQueryParameter("v_token"));
+                    if (!hasToken && !hasVToken) return false;
+                    finishSuccess(rawUrl);
+                    return true;
+                  }
+                  @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    return capture(request.getUrl().toString());
+                  }
+                  @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                    return capture(url);
+                  }
+                  @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                    super.onPageStarted(view, url, favicon);
+                    capture(url);
+                  }
+                });
+                dialog.setContentView(webView);
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+                dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                dialog.setOnCancelListener(d -> finishCancelled());
+                dialog.show();
+                dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                webView.loadUrl("https://eschool.gov45.ru/journal-esia-region-action?flow=v2");
+              });
+            }
+
+            private boolean empty(String value) { return value == null || value.isEmpty(); }
+
+            private void finishSuccess(String url) {
+              if (pendingCall == null) return;
+              PluginCall call = pendingCall;
+              pendingCall = null;
+              if (webView != null) { webView.stopLoading(); webView.destroy(); webView = null; }
+              if (dialog != null && dialog.isShowing()) dialog.dismiss();
+              dialog = null;
+              JSObject result = new JSObject();
+              result.put("url", url);
+              call.resolve(result);
+            }
+
+            private void finishCancelled() {
+              if (pendingCall == null) return;
+              PluginCall call = pendingCall;
+              pendingCall = null;
+              if (webView != null) { webView.stopLoading(); webView.destroy(); webView = null; }
+              dialog = null;
+              call.reject("Вход через Госуслуги отменён");
+            }
+
+            @Override
+            protected void handleOnDestroy() {
+              if (webView != null) { webView.stopLoading(); webView.destroy(); webView = null; }
+              if (dialog != null && dialog.isShowing()) dialog.dismiss();
+              if (pendingCall != null) { pendingCall.reject("Приложение закрыто"); pendingCall = null; }
+              super.handleOnDestroy();
+            }
+          }
+          JAVA
+          cat > android/app/src/main/java/ru/mydiary/student/MainActivity.java <<'JAVA'
+          package ru.mydiary.student;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              registerPlugin(EsiaAuthPlugin.class);
+              super.onCreate(savedInstanceState);
+            }
+          }
+          JAVA
       - name: Configure Android 14 compatibility
         run: |
           sed -i 's/targetSdkVersion = 35/targetSdkVersion = 34/' android/variables.gradle || true
