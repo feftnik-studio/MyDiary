@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Твой школьный дневник в одном приложении" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/style.css" />
+  <title>MyDiary</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">M</div><div><b>MyDiary</b><small>ТВОЙ ШКОЛЬНЫЙ ДНЕВНИК</small></div></div>
+      <button class="avatar" aria-label="Профиль">У</button>
+    </header>
+
+    <main>
+      <section class="page active" id="home">
+        <div class="greeting"><div><p class="eyebrow" id="today-label">МОЙ ДНЕВНИК</p><h1>Привет! 👋</h1><p class="muted">Вот что происходит сегодня</p></div><div class="streak">✦ <span>Твой<br>день</span></div></div>
+        <div class="hero-card">
+          <div class="hero-top"><span class="pill">МОЯ УСПЕВАЕМОСТЬ</span><span class="spark">✦</span></div>
+          <div class="average"><strong id="average">4.4</strong><span> / 5</span></div>
+          <div class="progress"><i id="average-bar"></i></div>
+          <div class="hero-foot"><span>Средний балл</span><span id="grade-count">12 оценок</span></div>
+        </div>
+        <div class="section-head"><h2>Сегодня</h2><button class="text-btn" data-go="schedule">Всё расписание ↗</button></div>
+        <div id="today-lessons" class="lesson-list"></div>
+        <div class="section-head"><h2>Последние оценки</h2><button class="text-btn" data-go="grades">Все оценки ↗</button></div>
+        <div id="recent-grades" class="grade-list"></div>
+        <p class="demo-note">Демонстрационные данные · подключение школьного дневника ещё не настроено</p>
+      </section>
+
+      <section class="page" id="grades">
+        <div class="page-heading"><p class="eyebrow">УСПЕВАЕМОСТЬ</p><h1>Мои оценки</h1><p class="muted">Все результаты в одном месте</p></div>
+        <div class="summary-row"><div class="mini-stat"><span>Средний балл</span><b id="grades-average">4.4</b></div><div class="mini-stat"><span>Всего оценок</span><b id="grades-count">12</b></div><div class="mini-stat"><span>Пятёрок</span><b id="fives-count">6</b></div></div>
+        <div class="filters" id="grade-filters"><button class="filter active" data-filter="Все">Все</button><button class="filter" data-filter="Математика">Математика</button><button class="filter" data-filter="Русский">Русский</button><button class="filter" data-filter="История">История</button></div>
+        <div id="all-grades" class="grade-list large"></div>
+      </section>
+
+      <section class="page" id="schedule">
+        <div class="page-heading"><p class="eyebrow">МОЯ НЕДЕЛЯ</p><h1>Расписание</h1><p class="muted">Планируй свой учебный день</p></div>
+        <div class="week-strip" id="week-strip"></div>
+        <div class="schedule-date" id="schedule-date">Понедельник, 24 декабря</div>
+        <div id="schedule-lessons" class="lesson-list"></div>
+      </section>
+
+      <section class="page" id="homework">
+        <div class="page-heading"><p class="eyebrow">НЕ ЗАБУДЬ</p><h1>Домашка</h1><p class="muted">Маленькие шаги — большие результаты</p></div>
+        <div class="homework-progress"><div><span>Выполнено</span><b id="done-count">1 из 4</b></div><div class="progress"><i id="homework-bar"></i></div></div>
+        <div id="homework-list" class="task-list"></div>
+      </section>
+
+      <section class="page" id="profile">
+        <div class="page-heading"><p class="eyebrow">НАСТРОЙКИ</p><h1>Профиль</h1><p class="muted">Твоё пространство</p></div>
+        <div class="profile-card"><div class="profile-avatar">У</div><div><b>Ученик</b><p class="muted">Мой школьный профиль</p></div><span class="profile-tag">DEMO</span></div>
+        <div class="settings-list">
+          <div class="setting"><span>🎓</span><div><b>Школа</b><small>Курганская область</small></div></div>
+          <div class="setting"><span>🔐</span><div><b>Подключение дневника</b><small>Официальная авторизация пока не настроена</small></div></div>
+          <button class="portal-button" id="portal-login">Открыть электронный дневник <span>↗</span></button>
+          <p class="security-hint">Вход открывается на официальном сайте. Не вводи пароль Госуслуг в сторонних формах. Для автоматической загрузки данных нужна официальная интеграция или разрешённый API.</p>
+          <div class="setting"><span>✨</span><div><b>Версия приложения</b><small>MyDiary 1.0 · прототип</small></div></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home"><span>⌂</span><small>Главная</small></button>
+      <button class="nav-item" data-tab="grades"><span>▤</span><small>Оценки</small></button>
+      <button class="nav-item" data-tab="schedule"><span>▦</span><small>Уроки</small></button>
+      <button class="nav-item" data-tab="homework"><span>✓</span><small>Домашка</small></button>
+      <button class="nav-item" data-tab="profile"><span>☻</span><small>Профиль</small></button>
+    </nav>
+    <div class="toast" id="toast"></div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
