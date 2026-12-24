@@ -18,3 +18,37 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}.app-shell{max-width:5
 .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;background:#0d1424ed;backdrop-filter:blur(18px);border-top:1px solid #26314a;z-index:5}.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;color:#7785a3;min-width:54px}.nav-item span{font-size:20px;line-height:22px}.nav-item small{font-size:9px}.nav-item.active{color:#a99fff}.nav-item.active span{filter:drop-shadow(0 0 7px #8274ff)}
 .toast{position:fixed;bottom:90px;left:50%;transform:translate(-50%,15px);opacity:0;background:#293653;color:white;border:1px solid #435477;padding:10px 15px;border-radius:12px;font-size:11px;transition:.25s;pointer-events:none;z-index:8;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:600px){body{padding:20px 0}.app-shell{border:1px solid #202b42;border-radius:28px;overflow:hidden;min-height:calc(100vh - 40px);background:#0b1120}.bottom-nav{bottom:20px;border-radius:0 0 27px 27px}}
+
+/* Grade calculator */
+.calculator-card{position:relative;overflow:hidden;margin:2px 0 22px;padding:18px;border:1px solid #34365f;border-radius:22px;background:linear-gradient(145deg,#191e38 0%,#151b30 58%,#172b42 100%);box-shadow:0 16px 38px #05091455;animation:card-rise .55s both}
+.calculator-card:before{content:"";position:absolute;width:180px;height:180px;right:-95px;top:-105px;border:1px solid #8e83ff35;border-radius:50%;box-shadow:0 0 0 18px #8e83ff0a,0 0 0 38px #8e83ff08;pointer-events:none}
+@keyframes card-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.calculator-heading{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;position:relative}
+.calc-kicker{font-size:8px;font-weight:800;letter-spacing:1.8px;color:#a89eff}
+.calculator-heading h2{font-size:18px;letter-spacing:-.4px;margin:5px 0 4px}
+.calculator-heading p{font-size:10px;color:#8e9ab6;margin:0}
+.calc-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;font-size:21px;color:#d8d2ff;background:linear-gradient(135deg,#7466ed55,#49bfe755);border:1px solid #9a8dff45;box-shadow:0 5px 18px #6d61df22;animation:calc-float 3s ease-in-out infinite}
+@keyframes calc-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(8deg)}}
+.calc-label{display:block;font-size:10px;font-weight:700;color:#c5cce0;margin:13px 0 7px}
+.calc-label span{font-weight:400;color:#7886a4;margin-left:4px}
+.calc-select,.calc-input{width:100%;height:43px;padding:0 12px;color:#f5f7ff;background:#0e1628;border:1px solid #303d5c;border-radius:12px;outline:none;font:inherit;font-size:12px;transition:border-color .2s,box-shadow .2s}
+.calc-select:focus,.calc-input:focus{border-color:#8b7eff;box-shadow:0 0 0 3px #8b7eff20}
+.calc-select option{background:#121a2b;color:#fff}
+.calc-bottom{display:grid;grid-template-columns:1fr 1.15fr;align-items:end;gap:10px}
+.calc-button{height:43px;margin-top:13px;border-radius:12px;background:linear-gradient(110deg,#796af4,#4d9fe5);font-size:11px;font-weight:800;box-shadow:0 7px 18px #675be344;transition:transform .18s,filter .18s}
+.calc-button:active{transform:scale(.97);filter:brightness(1.12)}
+.calc-button span{margin-left:7px}
+.calc-result{display:flex;align-items:center;gap:11px;min-height:61px;margin-top:15px;padding:11px 12px;border:1px solid #344263;border-radius:14px;background:#0e1729;transition:background .25s,border-color .25s}
+.result-orb{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;background:#34305d;color:#c6bbff;font-size:17px}
+.calc-result b{display:block;font-size:12px;color:#f5f7ff}
+.calc-result small{display:block;margin-top:4px;font-size:10px;line-height:1.4;color:#91a0bd}
+.calc-result.success{border-color:#286b61;background:#102923}
+.calc-result.success .result-orb{background:#1b5147;color:#82e8c5}
+.calc-result.warning{border-color:#72542c;background:#2b2114}
+.calc-result.warning .result-orb{background:#503b20;color:#ffd18a}
+.calc-hint{margin:10px 1px 0;font-size:9px;line-height:1.45;color:#7786a4}
+.grade,.lesson,.mini-stat,.task{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.grade:active,.lesson:active,.task:active{transform:scale(.99)}
+.grade:hover,.lesson:hover,.task:hover{border-color:#414f75}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #9a8dff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
